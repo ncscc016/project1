@@ -96,6 +96,12 @@ router.post('/upload', auth, isStudent, upload.fields([
       imageUrl = `/uploads/activity-images/${req.files['image'][0].filename}`;
     }
 
+    // Sanitize input data
+    const sanitizedStartDate = startDate === '' ? null : startDate;
+    const sanitizedEndDate = endDate === '' ? null : endDate;
+    const sanitizedOrg = organization === '' ? null : organization;
+    const sanitizedGithub = githubUrl === '' ? null : githubUrl;
+
     // Insert activity
     const result = await pool.query(`
       INSERT INTO activities (
@@ -105,7 +111,7 @@ router.post('/upload', auth, isStudent, upload.fields([
       RETURNING *
     `, [
       studentId, title, description, activityType, category,
-      startDate, endDate, organization, certificateUrl, imageUrl, githubUrl || null
+      sanitizedStartDate, sanitizedEndDate, sanitizedOrg, certificateUrl, imageUrl, sanitizedGithub
     ]);
 
     res.status(201).json({
@@ -444,7 +450,13 @@ router.put('/:id', auth, isStudent, upload.single('certificate'), async (req, re
         WHERE id = $10 AND student_id = $11
         RETURNING *
       `;
-      updateParams = [title, description, activityType, category, startDate, endDate, organization, githubUrl || null, certificateUrl, id, studentId];
+      // Sanitize inputs
+      const sStartDate = startDate === '' ? null : startDate;
+      const sEndDate = endDate === '' ? null : endDate;
+      const sOrg = organization === '' ? null : organization;
+      const sGithub = githubUrl === '' ? null : githubUrl;
+      
+      updateParams = [title, description, activityType, category, sStartDate, sEndDate, sOrg, sGithub, certificateUrl, id, studentId];
     } else {
       // Update without changing certificate
       updateQuery = `
@@ -454,7 +466,13 @@ router.put('/:id', auth, isStudent, upload.single('certificate'), async (req, re
         WHERE id = $9 AND student_id = $10
         RETURNING *
       `;
-      updateParams = [title, description, activityType, category, startDate, endDate, organization, githubUrl || null, id, studentId];
+       // Sanitize inputs
+      const sStartDate = startDate === '' ? null : startDate;
+      const sEndDate = endDate === '' ? null : endDate;
+      const sOrg = organization === '' ? null : organization;
+      const sGithub = githubUrl === '' ? null : githubUrl;
+
+      updateParams = [title, description, activityType, category, sStartDate, sEndDate, sOrg, sGithub, id, studentId];
     }
 
     const result = await pool.query(updateQuery, updateParams);

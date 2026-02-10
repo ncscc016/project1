@@ -2,15 +2,15 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { 
-  GraduationCap, 
-  User, 
-  LogOut, 
-  Upload, 
-  Calendar, 
-  FileText, 
-  Building, 
-  AlertCircle, 
+import {
+  GraduationCap,
+  User,
+  LogOut,
+  Upload,
+  Calendar,
+  FileText,
+  Building,
+  AlertCircle,
   CheckCircle,
   ArrowLeft
 } from 'lucide-react'
@@ -151,7 +151,7 @@ export default function AddActivityPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!validateForm()) return
 
     setIsLoading(true)
@@ -161,12 +161,15 @@ export default function AddActivityPage() {
     try {
       const token = localStorage.getItem('token')
       const formDataToSend = new FormData()
-      
+
       // Append form fields
       Object.entries(formData).forEach(([key, value]) => {
-        formDataToSend.append(key, value)
+        // Only append if value is not empty string (especially important for dates)
+        if (value !== '') {
+          formDataToSend.append(key, value)
+        }
       })
-      
+
       // Append files if selected
       if (selectedFile) {
         formDataToSend.append('certificate', selectedFile)
@@ -340,7 +343,7 @@ export default function AddActivityPage() {
                     required
                     value={formData.activityType}
                     onChange={handleChange}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 bg-white focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    className="block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 bg-white focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   >
                     <option value="">Select activity type</option>
                     <option value="Academic Excellence">Academic Excellence</option>
@@ -366,7 +369,7 @@ export default function AddActivityPage() {
                     required
                     value={formData.category}
                     onChange={handleChange}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 bg-white focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    className="block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 bg-white focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   >
                     <option value="">Select category</option>
                     {categories.map((category) => (
